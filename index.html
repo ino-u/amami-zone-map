@@ -23,6 +23,11 @@
   #legend div{margin:1px 0}
   #note{font-size:11px;color:#555;margin-top:6px}
   #toggle{display:none}
+  #panel h1{cursor:pointer;user-select:none;-webkit-user-select:none;display:flex;justify-content:space-between;align-items:center}
+  #chev{font-size:12px;color:#666;transition:transform .2s}
+  #panel.closed #chev{transform:rotate(-90deg)}
+  #panel.closed #panelBody{display:none}
+  #panel.closed h1{margin-bottom:0}
   @media (max-width:600px){
     #panel{width:auto;left:10px;right:10px;top:auto;bottom:10px;max-height:46vh;overflow:auto}
   }
@@ -32,7 +37,8 @@
 <div id="wrap">
 <div id="map"></div>
 <div id="panel">
-  <h1>奄美大島 区域図（参考）</h1>
+  <h1 id="panelHead">奄美大島 区域図（参考）<span id="chev">▾</span></h1>
+  <div id="panelBody">
   <div>
     <label><input type="radio" name="ov" value="heritage" checked> 世界自然遺産</label>
     <label><input type="radio" name="ov" value="park"> 国立公園</label>
@@ -55,6 +61,7 @@
   </div>
   <div class="sec" id="legend"></div>
   <div id="note">環境省の図を位置合わせした参考表示です。境界は目安で、公式の図と完全には一致しません。</div>
+  </div>
 </div>
 </div>
 <div id="src">出典：環境省「Map18 世界自然遺産」「Map1 奄美群島国立公園」（<a href="https://www.env.go.jp/park/amami/data/pdf/atlas21.pdf" target="_blank" rel="noopener">atlas21.pdf</a>、<a href="https://www.env.go.jp/park/amami/data/pdf/atlas04.pdf" target="_blank" rel="noopener">atlas04.pdf</a>）を、位置を合わせて重ねて表示したもの（加工）。図中の出典：市町村界は国土数値情報（行政区域データ）（国土交通省）、陰影は基盤地図情報数値標高モデル10mメッシュ（標高）より作成、背景図は地理院タイル（淡色地図）。＊測量法に基づく国土地理院長承認（使用）R 5JHs 80。　背景地図：地理院タイル／© OpenStreetMap contributors。</div>
@@ -122,6 +129,12 @@ document.getElementById('loc').addEventListener('click',function(){
   });
   map.on('locationerror',function(e){alert('現在地を取得できませんでした。\n（スマホではhttps://で開く必要があります）');locOn=false;b.textContent='現在地を表示';});
 });
+// パネルの折り畳み（スマホでは最初から閉じる）
+var panel=document.getElementById('panel');
+L.DomEvent.disableClickPropagation(panel);
+L.DomEvent.disableScrollPropagation(panel);
+if(window.matchMedia('(max-width:600px)').matches) panel.classList.add('closed');
+document.getElementById('panelHead').addEventListener('click',function(){panel.classList.toggle('closed');});
 </script>
 </body>
 </html>
