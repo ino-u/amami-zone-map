@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<title>奄美大島 区域図オーバーレイ（参考）</title>
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<style>
+  html,body{height:100%;margin:0;font-family:-apple-system,"Hiragino Sans","Yu Gothic",sans-serif}
+  body{display:flex;flex-direction:column}
+  #wrap{position:relative;flex:1;min-height:0}
+  #map{height:100%;width:100%}
+  #src{font-size:10px;line-height:1.5;color:#555;background:#f6f6f6;border-top:1px solid #ddd;padding:3px 8px}
+  #src a{color:#555}
+  #panel{position:absolute;z-index:1000;top:10px;right:10px;width:230px;background:rgba(255,255,255,.95);
+    border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.35);padding:10px 12px;font-size:13px;line-height:1.5}
+  #panel h1{font-size:13px;margin:0 0 6px}
+  #panel label{display:block;margin:2px 0;cursor:pointer}
+  #panel input[type=range]{width:100%}
+  #panel .sec{margin-top:8px;padding-top:6px;border-top:1px solid #ddd}
+  #panel button{width:100%;padding:6px;font-size:13px;margin-top:4px}
+  .sw{display:inline-block;width:12px;height:12px;border:1px solid #888;vertical-align:-2px;margin-right:4px}
+  #legend div{margin:1px 0}
+  #note{font-size:11px;color:#555;margin-top:6px}
+  #toggle{display:none}
+  @media (max-width:600px){
+    #panel{width:auto;left:10px;right:10px;top:auto;bottom:10px;max-height:46vh;overflow:auto}
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+<div id="map"></div>
+<div id="panel">
+  <h1>奄美大島 区域図（参考）</h1>
+  <div>
+    <label><input type="radio" name="ov" value="heritage" checked> 世界自然遺産</label>
+    <label><input type="radio" name="ov" value="park"> 国立公園</label>
+    <label><input type="radio" name="ov" value="none"> 重ねない</label>
+  </div>
+  <div class="sec">
+    濃さ <span id="opv">70</span>%
+    <input type="range" id="op" min="0" max="100" value="70">
+    <label><input type="checkbox" id="mul"> 白地・海を透かす（地図が見やすい）</label>
+  </div>
+  <div class="sec">
+    <div><b>背景</b></div>
+    <label><input type="radio" name="bg" value="std" checked> 地理院 標準</label>
+    <label><input type="radio" name="bg" value="pale"> 地理院 淡色</label>
+    <label><input type="radio" name="bg" value="photo"> 地理院 航空写真</label>
+    <label><input type="radio" name="bg" value="osm"> OpenStreetMap</label>
+  </div>
+  <div class="sec">
+    <button id="loc">現在地を表示</button>
+  </div>
+  <div class="sec" id="legend"></div>
+  <div id="note">環境省の図を位置合わせした参考表示です。境界は目安で、公式の図と完全には一致しません。</div>
+</div>
+</div>
+<div id="src">出典：環境省「Map18 世界自然遺産」「Map1 奄美群島国立公園」（<a href="https://www.env.go.jp/park/amami/data/pdf/atlas21.pdf" target="_blank" rel="noopener">atlas21.pdf</a>、<a href="https://www.env.go.jp/park/amami/data/pdf/atlas04.pdf" target="_blank" rel="noopener">atlas04.pdf</a>）を、位置を合わせて重ねて表示したもの（加工）。図中の出典：市町村界は国土数値情報（行政区域データ）（国土交通省）、陰影は基盤地図情報数値標高モデル10mメッシュ（標高）より作成、背景図は地理院タイル（淡色地図）。＊測量法に基づく国土地理院長承認（使用）R 5JHs 80。　背景地図：地理院タイル／© OpenStreetMap contributors。</div>
+<script src="leaflet/leaflet.js"></script>
+<script>
+var BOUNDS=[[27.98,129.08],[28.58,129.78]];
+var map=L.map('map',{zoomControl:true}).setView([28.3,129.4],11);
+L.control.scale({imperial:false}).addTo(map);
+var gsiAttr='<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">国土地理院</a>';
+var bgs={
+  std:L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',{attribution:gsiAttr,maxZoom:18}),
+  pale:L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{attribution:gsiAttr,maxZoom:18}),
+  photo:L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',{attribution:gsiAttr,maxZoom:18}),
+  osm:L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19})
+};
+var curBg=bgs.std.addTo(map);
+var ovs={
+  heritage:L.imageOverlay('heritage.webp',BOUNDS,{opacity:.7,interactive:false}),
+  park:L.imageOverlay('park.webp',BOUNDS,{opacity:.7,interactive:false})
+};
+var curOv=null;
+var LINE=['line','市町村界'];
+var legends={
+  heritage:[['#88aa88','世界自然遺産地域'],['#97d666','緩衝地帯'],['#fbcb66','周辺管理地域'],['outline','奄美群島国立公園'],LINE],
+  park:[['#fbca90','特別保護地区'],['#d1b4dd','第1種特別地域'],['#fbd1d8','第2種特別地域'],['#dbf0b6','第3種特別地域'],['#8bb6df','海域公園地区'],['#bee9f4','普通地域'],LINE]
+};
+function swatch(c){
+  if(c==='line') return '<svg width="18" height="12" style="vertical-align:-2px;margin-right:4px"><path d="M0 6h5M7 6h2M11 6h6" stroke="#444" stroke-width="2" fill="none"/></svg>';
+  if(c==='outline') return '<span class="sw" style="background:#cddfed;border:2px solid #4a6a8f;box-sizing:border-box"></span>';
+  return '<span class="sw" style="background:'+c+'"></span>';
+}
+function applyBlend(){
+  var on=document.getElementById('mul').checked;
+  Object.keys(ovs).forEach(function(k){var el=ovs[k].getElement(); if(el) el.style.mixBlendMode=on?'multiply':'normal';});
+}
+function setOv(name){
+  if(curOv){map.removeLayer(curOv);curOv=null;}
+  if(name!=='none'){curOv=ovs[name].addTo(map);curOv.setOpacity(document.getElementById('op').value/100);applyBlend();}
+  var lg=document.getElementById('legend'); lg.innerHTML='';
+  (legends[name]||[]).forEach(function(x){var d=document.createElement('div');d.innerHTML=swatch(x[0])+x[1];lg.appendChild(d);});
+}
+document.querySelectorAll('input[name=ov]').forEach(function(r){r.addEventListener('change',function(){setOv(r.value);});});
+document.querySelectorAll('input[name=bg]').forEach(function(r){r.addEventListener('change',function(){
+  map.removeLayer(curBg);curBg=bgs[r.value].addTo(map);curBg.bringToBack();});});
+document.getElementById('op').addEventListener('input',function(e){
+  document.getElementById('opv').textContent=e.target.value;
+  if(curOv) curOv.setOpacity(e.target.value/100);});
+document.getElementById('mul').addEventListener('change',applyBlend);
+setOv('heritage');
+// 現在地
+var locOn=false,locMarker=null,locCircle=null;
+document.getElementById('loc').addEventListener('click',function(){
+  var b=this;
+  if(locOn){map.stopLocate();locOn=false;b.textContent='現在地を表示';
+    if(locMarker){map.removeLayer(locMarker);map.removeLayer(locCircle);locMarker=locCircle=null;} return;}
+  locOn=true;b.textContent='現在地を消す';
+  map.locate({watch:true,enableHighAccuracy:true,setView:false,maxZoom:15});
+  var first=true;
+  map.on('locationfound',function(e){
+    if(!locOn) return;
+    if(!locMarker){locMarker=L.circleMarker(e.latlng,{radius:7,color:'#fff',weight:2,fillColor:'#1a73e8',fillOpacity:1}).addTo(map);
+      locCircle=L.circle(e.latlng,{radius:e.accuracy,color:'#1a73e8',weight:1,fillOpacity:.1}).addTo(map);}
+    else{locMarker.setLatLng(e.latlng);locCircle.setLatLng(e.latlng).setRadius(e.accuracy);}
+    if(first){map.setView(e.latlng,Math.max(map.getZoom(),14));first=false;}
+  });
+  map.on('locationerror',function(e){alert('現在地を取得できませんでした。\n（スマホではhttps://で開く必要があります）');locOn=false;b.textContent='現在地を表示';});
+});
+</script>
+</body>
+</html>
