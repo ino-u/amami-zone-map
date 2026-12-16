@@ -48,7 +48,6 @@
   <div class="sec">
     濃さ <span id="opv">70</span>%
     <input type="range" id="op" min="0" max="100" value="70">
-    <label><input type="checkbox" id="mul"> 白地・海を透かす（地図が見やすい）</label>
   </div>
   <div class="sec">
     <div><b>背景</b></div>
@@ -95,13 +94,9 @@ function swatch(c){
   if(c==='outline') return '<span class="sw" style="background:#cddfed;border:2px solid #4a6a8f;box-sizing:border-box"></span>';
   return '<span class="sw" style="background:'+c+'"></span>';
 }
-function applyBlend(){
-  var on=document.getElementById('mul').checked;
-  Object.keys(ovs).forEach(function(k){var el=ovs[k].getElement(); if(el) el.style.mixBlendMode=on?'multiply':'normal';});
-}
 function setOv(name){
   if(curOv){map.removeLayer(curOv);curOv=null;}
-  if(name!=='none'){curOv=ovs[name].addTo(map);curOv.setOpacity(document.getElementById('op').value/100);applyBlend();}
+  if(name!=='none'){curOv=ovs[name].addTo(map);curOv.setOpacity(document.getElementById('op').value/100);}
   var lg=document.getElementById('legend'); lg.innerHTML='';
   (legends[name]||[]).forEach(function(x){var d=document.createElement('div');d.innerHTML=swatch(x[0])+x[1];lg.appendChild(d);});
 }
@@ -111,7 +106,6 @@ document.querySelectorAll('input[name=bg]').forEach(function(r){r.addEventListen
 document.getElementById('op').addEventListener('input',function(e){
   document.getElementById('opv').textContent=e.target.value;
   if(curOv) curOv.setOpacity(e.target.value/100);});
-document.getElementById('mul').addEventListener('change',applyBlend);
 setOv('heritage');
 // 現在地
 var locOn=false,locMarker=null,locCircle=null;
