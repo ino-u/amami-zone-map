@@ -52,8 +52,8 @@
   </div>
   <div class="sec">
     <div><b>背景</b></div>
-    <label><input type="radio" name="bg" value="std" checked> 地理院 標準</label>
-    <label><input type="radio" name="bg" value="pale"> 地理院 淡色</label>
+    <label><input type="radio" name="bg" value="std"> 地理院 標準</label>
+    <label><input type="radio" name="bg" value="pale" checked> 地理院 淡色</label>
     <label><input type="radio" name="bg" value="photo"> 地理院 航空写真</label>
     <label><input type="radio" name="bg" value="osm"> OpenStreetMap</label>
   </div>
@@ -79,7 +79,7 @@ var bgs={
   photo:L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',{attribution:gsiAttr,maxZoom:18}),
   osm:L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19})
 };
-var curBg=bgs.std.addTo(map);
+var curBg=bgs.pale.addTo(map);
 var ovs={
   heritage:L.imageOverlay('heritage.webp',BOUNDS,{opacity:.7,interactive:false}),
   park:L.imageOverlay('park.webp',BOUNDS,{opacity:.7,interactive:false})
