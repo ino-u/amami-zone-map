@@ -59,7 +59,8 @@
   <div class="sec">
     <div><b>背景</b></div>
     <label><input type="radio" name="bg" value="std"> 地理院 標準</label>
-    <label><input type="radio" name="bg" value="pale" checked> 地理院 淡色</label>
+    <label><input type="radio" name="bg" value="pale"> 地理院 淡色</label>
+    <label><input type="radio" name="bg" value="blank" checked> 地理院 白地図</label>
     <label><input type="radio" name="bg" value="photo"> 地理院 航空写真</label>
     <label><input type="radio" name="bg" value="osm"> OpenStreetMap</label>
   </div>
@@ -82,10 +83,11 @@ var gsiAttr='<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_
 var bgs={
   std:L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',{attribution:gsiAttr,maxZoom:18}),
   pale:L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{attribution:gsiAttr,maxZoom:18}),
+  blank:L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/blank/{z}/{x}/{y}.png',{attribution:gsiAttr,maxNativeZoom:14,maxZoom:18}),
   photo:L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',{attribution:gsiAttr,maxZoom:18}),
   osm:L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19})
 };
-var curBg=bgs.pale.addTo(map);
+var curBg=bgs.blank.addTo(map);
 var ovs={
   heritage:L.imageOverlay('heritage.webp',BOUNDS,{opacity:.7,interactive:false}),
   park:L.imageOverlay('park.webp',BOUNDS,{opacity:.7,interactive:false}),
