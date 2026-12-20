@@ -25,10 +25,23 @@
   #panel label{display:block;margin:2px 0;cursor:pointer}
   #panel input[type=range]{width:100%}
   #panel .sec{margin-top:8px;padding-top:6px;border-top:1px solid #ddd}
-  #panel button{width:100%;padding:6px;font-size:13px;margin-top:4px}
   .sw{display:inline-block;width:12px;height:12px;border:1px solid #888;vertical-align:-2px;margin-right:4px}
-  #legend div{margin:1px 0}
-  #note{font-size:11px;color:#555;margin-top:6px}
+  #legendCard{position:absolute;z-index:1000;top:10px;left:10px;background:rgba(255,255,255,.95);
+    border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.35);padding:8px 10px;font-size:12px;line-height:1.5}
+  #legendCard h2{font-size:13px;margin:0 0 4px}
+  #legendRows div{margin:1px 0}
+  #ctrls{position:absolute;z-index:1000;right:10px;bottom:34px;display:flex;flex-direction:column;align-items:flex-end;gap:14px}
+  #locBtn{width:48px;height:48px;border-radius:50%;border:1px solid #bbb;background:rgba(255,255,255,.97);
+    box-shadow:0 1px 6px rgba(0,0,0,.35);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+  #locBtn .ring{width:26px;height:26px;border-radius:50%;border:3px solid #1a73e8;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+  #locBtn .dot{width:11px;height:11px;border-radius:50%;background:#1a73e8}
+  #locBtn.on{background:#1a73e8}
+  #locBtn.on .ring{border-color:#fff}
+  #locBtn.on .dot{background:#fff}
+  #zoomBtns{display:flex;flex-direction:column;background:rgba(255,255,255,.97);border:1px solid #bbb;
+    border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.35);overflow:hidden}
+  #zoomBtns button{width:48px;height:48px;border:0;background:transparent;font-size:26px;line-height:1;cursor:pointer;color:#333;padding:0}
+  #zoomBtns button+button{border-top:1px solid #ddd}
   #toggle{display:none}
   #panel h1{cursor:pointer;user-select:none;-webkit-user-select:none;display:flex;justify-content:space-between;align-items:center}
   #chev{font-size:12px;color:#666;transition:transform .2s}
@@ -37,6 +50,7 @@
   #panel.closed h1{margin-bottom:0}
   @media (max-width:600px){
     #panel{width:auto;left:10px;right:10px;top:auto;bottom:10px;max-height:46vh;overflow:auto}
+    #legendCard{left:auto;right:10px}
   }
 </style>
 </head>
@@ -64,20 +78,20 @@
     <label><input type="radio" name="bg" value="photo"> 地理院 航空写真</label>
     <label><input type="radio" name="bg" value="osm"> OpenStreetMap</label>
   </div>
-  <div class="sec">
-    <button id="loc">現在地を表示</button>
-  </div>
-  <div class="sec" id="legend"></div>
-  <div id="note">出典の図を位置合わせした参考表示です。境界は目安で、公式の図と完全には一致しません。</div>
-  <div class="sec" id="srcIn">出典：環境省「Map18 世界自然遺産」「Map1 奄美群島国立公園」（<a href="https://www.env.go.jp/park/amami/data/pdf/atlas21.pdf" target="_blank" rel="noopener">atlas21.pdf</a>、<a href="https://www.env.go.jp/park/amami/data/pdf/atlas04.pdf" target="_blank" rel="noopener">atlas04.pdf</a>）を、位置を合わせて重ねて表示したもの（加工）。図中の出典：市町村界は国土数値情報（行政区域データ）（国土交通省）、陰影は基盤地図情報数値標高モデル10mメッシュ（標高）より作成、背景図は地理院タイル（淡色地図）。＊測量法に基づく国土地理院長承認（使用）R 5JHs 80。　背景地図：地理院タイル／© OpenStreetMap contributors。国有林の区域は、林野庁九州森林管理局「奄美群島森林生態系保護地域保全管理計画」（平成31年3月）の図を、位置を合わせて重ねて表示したもの（加工）。</div>
+  <div class="sec" id="srcIn">出典の図を位置合わせした参考表示です。境界は目安で、公式の図と完全には一致しません。<br>出典：環境省「Map18 世界自然遺産」「Map1 奄美群島国立公園」（<a href="https://www.env.go.jp/park/amami/data/pdf/atlas21.pdf" target="_blank" rel="noopener">atlas21.pdf</a>、<a href="https://www.env.go.jp/park/amami/data/pdf/atlas04.pdf" target="_blank" rel="noopener">atlas04.pdf</a>）を、位置を合わせて重ねて表示したもの（加工）。図中の出典：市町村界は国土数値情報（行政区域データ）（国土交通省）、陰影は基盤地図情報数値標高モデル10mメッシュ（標高）より作成、背景図は地理院タイル（淡色地図）。＊測量法に基づく国土地理院長承認（使用）R 5JHs 80。　背景地図：地理院タイル／© OpenStreetMap contributors。国有林の区域は、林野庁九州森林管理局「奄美群島森林生態系保護地域保全管理計画」（平成31年3月）の図を、位置を合わせて重ねて表示したもの（加工）。</div>
   <div class="sec" id="by">つくった人：<a href="https://ino-u.github.io/" target="_blank" rel="noopener">Ino-U</a></div>
   </div>
+</div>
+<div id="legendCard"><h2 id="legendTitle"></h2><div id="legendRows"></div></div>
+<div id="ctrls">
+  <button id="locBtn" aria-label="現在地へ移動"><span class="ring"><span class="dot"></span></span></button>
+  <div id="zoomBtns"><button id="zoomIn" aria-label="拡大">＋</button><button id="zoomOut" aria-label="縮小">−</button></div>
 </div>
 </div>
 <script src="leaflet/leaflet.js"></script>
 <script>
 var BOUNDS=[[27.98,129.08],[28.58,129.78]];
-var map=L.map('map',{zoomControl:true}).setView([28.3,129.4],11);
+var map=L.map('map',{zoomControl:false}).setView([28.3,129.4],11);
 L.control.scale({imperial:false}).addTo(map);
 var gsiAttr='<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">国土地理院</a>';
 var bgs={
@@ -105,10 +119,15 @@ function swatch(c){
   if(c==='outline') return '<span class="sw" style="background:#cddfed;border:2px solid #4a6a8f;box-sizing:border-box"></span>';
   return '<span class="sw" style="background:'+c+'"></span>';
 }
+var legendTitles={heritage:'世界自然遺産',park:'国立公園',forest:'国有林'};
 function setOv(name){
   if(curOv){map.removeLayer(curOv);curOv=null;}
   if(name!=='none'){curOv=ovs[name].addTo(map);curOv.setOpacity(document.getElementById('op').value/100);}
-  var lg=document.getElementById('legend'); lg.innerHTML='';
+  var card=document.getElementById('legendCard');
+  if(name==='none'){card.style.display='none';return;}
+  card.style.display='';
+  document.getElementById('legendTitle').textContent=legendTitles[name];
+  var lg=document.getElementById('legendRows'); lg.innerHTML='';
   (legends[name]||[]).forEach(function(x){var d=document.createElement('div');d.innerHTML=swatch(x[0])+x[1];lg.appendChild(d);});
 }
 document.querySelectorAll('input[name=ov]').forEach(function(r){r.addEventListener('change',function(){setOv(r.value);});});
@@ -120,11 +139,11 @@ document.getElementById('op').addEventListener('input',function(e){
 setOv('heritage');
 // 現在地
 var locOn=false,locMarker=null,locCircle=null;
-document.getElementById('loc').addEventListener('click',function(){
+document.getElementById('locBtn').addEventListener('click',function(){
   var b=this;
-  if(locOn){map.stopLocate();locOn=false;b.textContent='現在地を表示';
+  if(locOn){map.stopLocate();locOn=false;b.classList.remove('on');
     if(locMarker){map.removeLayer(locMarker);map.removeLayer(locCircle);locMarker=locCircle=null;} return;}
-  locOn=true;b.textContent='現在地を消す';
+  locOn=true;b.classList.add('on');
   map.locate({watch:true,enableHighAccuracy:true,setView:false,maxZoom:15});
   var first=true;
   map.on('locationfound',function(e){
@@ -134,14 +153,29 @@ document.getElementById('loc').addEventListener('click',function(){
     else{locMarker.setLatLng(e.latlng);locCircle.setLatLng(e.latlng).setRadius(e.accuracy);}
     if(first){map.setView(e.latlng,Math.max(map.getZoom(),14));first=false;}
   });
-  map.on('locationerror',function(e){alert('現在地を取得できませんでした。\n（スマホではhttps://で開く必要があります）');locOn=false;b.textContent='現在地を表示';});
+  map.on('locationerror',function(e){alert('現在地を取得できませんでした。\n（スマホではhttps://で開く必要があります）');locOn=false;b.classList.remove('on');});
 });
 // パネルの折り畳み（スマホでは最初から閉じる）
 var panel=document.getElementById('panel');
 L.DomEvent.disableClickPropagation(panel);
 L.DomEvent.disableScrollPropagation(panel);
 if(window.matchMedia('(max-width:600px)').matches) panel.classList.add('closed');
-document.getElementById('panelHead').addEventListener('click',function(){panel.classList.toggle('closed');});
+document.getElementById('panelHead').addEventListener('click',function(){panel.classList.toggle('closed');placeCtrls();});
+// 右下コントロール（現在地・拡大縮小）
+var ctrls=document.getElementById('ctrls');
+L.DomEvent.disableClickPropagation(ctrls);
+L.DomEvent.disableClickPropagation(document.getElementById('legendCard'));
+document.getElementById('zoomIn').addEventListener('click',function(){map.zoomIn();});
+document.getElementById('zoomOut').addEventListener('click',function(){map.zoomOut();});
+function placeCtrls(){
+  if(window.matchMedia('(max-width:600px)').matches){
+    ctrls.style.bottom=(panel.offsetHeight+20)+'px';
+  }else{
+    ctrls.style.bottom='34px';
+  }
+}
+window.addEventListener('resize',placeCtrls);
+placeCtrls();
 </script>
 </body>
 </html>
