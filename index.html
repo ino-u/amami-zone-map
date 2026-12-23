@@ -42,10 +42,9 @@
     border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.35);overflow:hidden}
   #zoomBtns button{width:48px;height:48px;border:0;background:transparent;font-size:26px;line-height:1;cursor:pointer;color:#333;padding:0}
   #zoomBtns button+button{border-top:1px solid #ddd}
-  #toggle{display:none}
-  #panel h1{cursor:pointer;user-select:none;-webkit-user-select:none;display:flex;justify-content:space-between;align-items:center}
-  #chev{font-size:12px;color:#666;transition:transform .2s}
-  #panel.closed #chev{transform:rotate(-90deg)}
+  #panelHead{display:flex;justify-content:space-between;align-items:flex-start;cursor:pointer;user-select:none;-webkit-user-select:none}
+  #panelToggle{flex:none;margin-left:8px;border:1px solid #bbb;background:#f5f5f5;border-radius:999px;
+    padding:4px 12px;font-size:12px;cursor:pointer;color:#333}
   #panel.closed #panelBody{display:none}
   #panel.closed h1{margin-bottom:0}
   @media (max-width:600px){
@@ -58,7 +57,7 @@
 <div id="wrap">
 <div id="map"></div>
 <div id="panel">
-  <h1 id="panelHead">奄美大島 世界自然遺産・国立公園・国有林 区域図（参考）<span id="chev">▾</span></h1>
+  <div id="panelHead"><h1>奄美大島 世界自然遺産・国立公園・国有林 区域図（参考）</h1><button id="panelToggle">閉じる ▾</button></div>
   <div id="panelBody">
   <div>
     <label><input type="radio" name="ov" value="heritage" checked> 世界自然遺産</label>
@@ -155,12 +154,15 @@ document.getElementById('locBtn').addEventListener('click',function(){
   });
   map.on('locationerror',function(e){alert('現在地を取得できませんでした。\n（スマホではhttps://で開く必要があります）');locOn=false;b.classList.remove('on');});
 });
-// パネルの折り畳み（スマホでは最初から閉じる）
+// パネルの折り畳み（最初は開いたまま）
 var panel=document.getElementById('panel');
 L.DomEvent.disableClickPropagation(panel);
 L.DomEvent.disableScrollPropagation(panel);
-if(window.matchMedia('(max-width:600px)').matches) panel.classList.add('closed');
-document.getElementById('panelHead').addEventListener('click',function(){panel.classList.toggle('closed');placeCtrls();});
+document.getElementById('panelHead').addEventListener('click',function(){
+  panel.classList.toggle('closed');
+  document.getElementById('panelToggle').textContent=panel.classList.contains('closed')?'開く ▸':'閉じる ▾';
+  placeCtrls();
+});
 // 右下コントロール（現在地・拡大縮小）
 var ctrls=document.getElementById('ctrls');
 L.DomEvent.disableClickPropagation(ctrls);
